@@ -502,7 +502,9 @@ try {
 } catch(e) { db=defaults(); }
 
 let view={t:'workouts'};
-let audio=null;
+const APP_VERSION = '1.15';
+let audio=null, dingPending=false;
+const lastSearch={};
 let openIds=new Set(), tmOpen=false, okOnce=false, curA=null, curD=null, toastT=null;
 
 function save() {
@@ -547,10 +549,17 @@ function startSession(id) {
     id:uid(), wid:w.id, name:w.name || 'Workout', date:new Date().toISOString(), note:'',
     ex:w.ex.map(e=>{
       const setCount = isCardioExercise(e) ? 1 : e.sets;
-      return { exId:libIdFor(e), name:e.name, muscles:[...cleanMuscles(e.muscles)], note:'', sets:Array.from({length:setCount},()=>blank(false)) };
+      return { exId:libIdFor(e), name:e.name, muscles:[...cleanMuscles(e.muscles)], note:e.desc||'', sets:Array.from({length:setCount},()=>blank(false)) };
     })
   };
   db.timerEnd=null; view={t:'session'}; save();
+}
+
+// Replaces the exercise being switched, otherwise appends
+function putExercise(sess, ex) {
+  if(view.swapIndex!=null) { sess.ex[view.swapIndex]=ex; view={t:'session'}; return; }
+  sess.ex.push(ex);
+  view={t:'addexsess',search:view.search||'',muscleFilter:view.muscleFilter||'All'};
 }
 
 function archiveActive() {
@@ -815,7 +824,7 @@ function vEdit() {
       <label>Exercise</label><div class="row"><div class="sp" style="font-weight:650">${esc(e.name||'Choose an exercise')}</div><button class="btn sm alt" data-a="picktemplate" data-i="${i}">Choose</button></div>
       <label>Muscle groups</label><div class="chips" style="margin-top:0">${MUSCLES.map(m=>`<button class="chip ${(e.muscles||[]).includes(m)?'on':''}" data-a="tagex" data-i="${i}" data-m="${m}">${m}</button>`).join('')}</div>
       ${cardio ? '' : `<div style="width:110px"><label>Target reps</label><input data-f="target" data-i="${i}" value="${esc(e.target||'8-12')}" placeholder="8-12"></div>`}
-      <label>Form cues / notes</label><textarea data-f="exdesc" data-i="${i}" rows="2" placeholder="Optional setup or tempo cues">${esc(e.desc)}</textarea>
+      <label>Default exercise note</label><textarea data-f="exdesc" data-i="${i}" rows="2" placeholder="Optional setup or tempo cues">${esc(e.desc)}</textarea>
       ${cardio ? `<div class="small" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">Logs Time Spent (mm:ss) during workouts</div>` : `<div class="row" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><span class="mute">Working sets</span><span class="sp"></span><button class="btn sm ghost" data-a="sets" data-i="${i}" data-d="-1">−</button><b class="num" style="min-width:24px;text-align:center">${e.sets}</b><button class="btn sm ghost" data-a="sets" data-i="${i}" data-d="1">+</button></div>`}</div>`;
     }).join('')}
     <button class="btn alt block" data-a="picktemplate">${ICONS.plus} Add exercise from library</button>
@@ -851,11 +860,12 @@ function vSession() {
             <div class="row" style="gap:4px">
               <button class="btn sm ghost" data-a="exup" data-e="${ei}" ${ei===0?'disabled':''}>↑</button>
               <button class="btn sm ghost" data-a="exdown" data-e="${ei}" ${ei===a.ex.length-1?'disabled':''}>↓</button>
+              <button class="btn sm ghost" data-a="swapex" data-e="${ei}">Switch</button>
               <button class="btn sm danger" style="margin-left:10px" data-a="rmex" data-e="${ei}" title="Remove exercise">✕</button>
             </div>
           </div>
-          ${template?.desc?`<div class="mute" style="margin-top:6px">${esc(template.desc)}</div>`:''}
-          <textarea data-f="exnote" data-e="${ei}" rows="1" placeholder="Exercise note..." style="margin-top:10px">${esc(e.note)}</textarea>
+          <label style="margin-top:10px">Note</label>
+          <textarea data-f="exnote" data-e="${ei}" rows="1" placeholder="Add a note...">${esc(e.note)}</textarea>
           ${historyHtml}
           <div class="setgrid head cardio-head"><span>Time Spent</span><span>Done</span></div>
           <div class="setgrid cardio-row ${s.done?'is-done':''}">
@@ -877,11 +887,12 @@ function vSession() {
           <div class="row" style="gap:4px">
             <button class="btn sm ghost" data-a="exup" data-e="${ei}" ${ei===0?'disabled':''}>↑</button>
             <button class="btn sm ghost" data-a="exdown" data-e="${ei}" ${ei===a.ex.length-1?'disabled':''}>↓</button>
+            <button class="btn sm ghost" data-a="swapex" data-e="${ei}">Switch</button>
             <button class="btn sm danger" style="margin-left:10px" data-a="rmex" data-e="${ei}" title="Remove exercise">✕</button>
           </div>
         </div>
-        ${template?.desc?`<div class="mute" style="margin-top:6px">${esc(template.desc)}</div>`:''}
-        <textarea data-f="exnote" data-e="${ei}" rows="1" placeholder="Exercise note..." style="margin-top:10px">${esc(e.note)}</textarea>
+        <label style="margin-top:10px">Note</label>
+        <textarea data-f="exnote" data-e="${ei}" rows="1" placeholder="Add a note...">${esc(e.note)}</textarea>
         ${historyHtml}
         <div class="setgrid head"><span>Set</span><span>lbs</span><span>Reps</span><span>RIR</span><span>Done</span></div>
         ${e.sets.map((s,si)=>{
@@ -922,11 +933,12 @@ function vAddEx() {
   const q=(view.search||'').trim().toLowerCase();
   const mf=view.muscleFilter||'All';
   const eqf=view.equipmentFilter||'all';
-  const inSession=new Set(a.ex.map(e=>(e.name||'').trim().toLowerCase()));
+  const swapping=view.swapIndex!=null;
+  const inSession=new Set(a.ex.filter((e,i)=>i!==view.swapIndex).map(e=>(e.name||'').trim().toLowerCase()));
   const items=db.exercises.filter(e=>!inSession.has(e.name.toLowerCase())).filter(e=>mf==='All' || (mf==='Custom' ? !!e.custom : (e.muscles||['Other']).includes(mf))).filter(e=>eqf==='all' || normalizeEquipment(e.equipment)===eqf).filter(e=>!q || e.name.toLowerCase().includes(q) || (e.muscles||['Other']).join(' ').toLowerCase().includes(q) || (e.custom && 'custom'.includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
   return `<div class="page-header"><button class="btn sm ghost" data-a="backsession">${ICONS.back} Workout</button><span class="pill acc num">${a.ex.length} in workout</span></div>
-    <h1 style="margin-bottom:14px">Add Exercise</h1>
-    <div class="card"><label style="margin-top:0">Search by name or muscle group</label><input data-f="librarysearch" value="${esc(view.search||'')}" placeholder="e.g. Bench Press, Chest, Custom...">
+    <h1 style="margin-bottom:14px">${swapping?'Switch exercise':'Add Exercise'}</h1>
+    <div class="card"><label style="margin-top:0">Search by name or muscle group</label><div class="row"><input data-f="librarysearch" enterkeyhint="search" value="${esc(view.searchDraft??view.search??'')}" placeholder="e.g. Bench Press, Chest, Custom..."><button class="btn sm" data-a="dosearch">Search</button></div>
     ${eqSelectHtml(eqf)}
     <div class="chips" style="margin-top:10px">${['All','Custom',...MUSCLES].map(m=>`<button class="chip ${mf===m?'on':''}" data-a="filtermuscle" data-m="${m}">${m}</button>`).join('')}</div>
     <div class="small" style="margin-top:10px">Search or filter the library, or create a new exercise below.</div>
@@ -944,7 +956,7 @@ function vLibrary() {
   const eqf=view.equipmentFilter||'all';
   const items=db.exercises.filter(e=>mf==='All' || (mf==='Custom' ? !!e.custom : (e.muscles||['Other']).includes(mf))).filter(e=>eqf==='all' || normalizeEquipment(e.equipment)===eqf).filter(e=>!q || e.name.toLowerCase().includes(q) || (e.muscles||['Other']).join(' ').toLowerCase().includes(q) || (e.custom && 'custom'.includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
   return `<div class="page-header"><h1>Exercise Library</h1><button class="btn sm" data-a="newlibrary">${ICONS.plus} Add</button></div>
-    <div class="card"><label style="margin-top:0">Search by name or muscle group</label><input data-f="librarysearch" value="${esc(view.search||'')}" placeholder="e.g. Squat, Chest, Custom...">
+    <div class="card"><label style="margin-top:0">Search by name or muscle group</label><div class="row"><input data-f="librarysearch" enterkeyhint="search" value="${esc(view.searchDraft??view.search??'')}" placeholder="e.g. Squat, Chest, Custom..."><button class="btn sm" data-a="dosearch">Search</button></div>
     ${eqSelectHtml(eqf)}
     <div class="chips" style="margin-top:10px">${['All','Custom',...MUSCLES].map(m=>`<button class="chip ${mf===m?'on':''}" data-a="filtermuscle" data-m="${m}">${m}</button>`).join('')}</div>
     <div class="small" style="margin-top:10px">${db.exercises.length} exercises saved. Edit or delete any exercise in your library.</div></div>
@@ -975,7 +987,7 @@ function vLibraryPicker() {
   const isSwapping=view.editingIndex!==null && view.editingIndex!==undefined;
   return `<div class="page-header"><button class="btn sm ghost" data-a="backedit">${ICONS.back} Workout</button><span class="pill ${isSwapping?'':'acc num'}">${isSwapping?'Choose exercise':w.ex.length+' in workout'}</span></div>
     <h1 style="margin-bottom:14px">Exercise Library</h1>
-    <div class="card"><label style="margin-top:0">Search by name or muscle group</label><input data-f="librarysearch" value="${esc(view.search||'')}" placeholder="e.g. Row, Back, Custom...">
+    <div class="card"><label style="margin-top:0">Search by name or muscle group</label><div class="row"><input data-f="librarysearch" enterkeyhint="search" value="${esc(view.searchDraft??view.search??'')}" placeholder="e.g. Row, Back, Custom..."><button class="btn sm" data-a="dosearch">Search</button></div>
     <div class="chips" style="margin-top:10px">${['All','Custom',...MUSCLES].map(m=>`<button class="chip ${mf===m?'on':''}" data-a="filtermuscle" data-m="${m}">${m}</button>`).join('')}</div>
     <button class="btn sm alt" data-a="newlibraryfromtemplate" style="margin-top:12px">${ICONS.plus} Create exercise</button></div>
     <div class="section-label">${items.length} matching exercises</div>
@@ -993,7 +1005,8 @@ function vEditsess() {
       if (cardio) {
         const s = e.sets[0] || blank(false);
         return `<div class="card"><h2>${esc(e.name||'Cardio')}</h2><div class="small" style="margin-top:2px">Cardio</div>
-          <textarea data-f="esexnote" data-e="${ei}" rows="1" placeholder="Exercise note..." style="margin-top:10px">${esc(e.note)}</textarea>
+          <label style="margin-top:10px">Note</label>
+          <textarea data-f="esexnote" data-e="${ei}" rows="1" placeholder="Add a note...">${esc(e.note)}</textarea>
           <div class="setgrid head cardio-head"><span>Time Spent</span><span>Done</span></div>
           <div class="setgrid cardio-row ${s.done?'is-done':''}">
             <input type="text" inputmode="text" class="time-input" data-f="estime" data-e="${ei}" data-s="0" value="${esc(s.time||'')}" placeholder="5:15">
@@ -1003,7 +1016,8 @@ function vEditsess() {
       }
       let workIdx=0;
       return `<div class="card"><h2>${esc(e.name||'Exercise')}</h2><div class="small" style="margin-top:2px">${esc(cleanMuscles(e.muscles).join(', '))}</div>
-      <textarea data-f="esexnote" data-e="${ei}" rows="1" placeholder="Exercise note..." style="margin-top:10px">${esc(e.note)}</textarea>
+      <label style="margin-top:10px">Note</label>
+      <textarea data-f="esexnote" data-e="${ei}" rows="1" placeholder="Add a note...">${esc(e.note)}</textarea>
       <div class="setgrid head"><span>Set</span><span>lbs</span><span>Reps</span><span>RIR</span><span>Done</span></div>
       ${e.sets.map((s,si)=>{if(!s.warm) workIdx++;return `<div class="setgrid ${s.done?'is-done':''}"><button class="setbadge ${s.warm?'warm':''}" data-a="togglewarmes" data-e="${ei}" data-s="${si}" title="Toggle warm-up">${s.warm?'W':workIdx}</button><input type="number" inputmode="decimal" step="any" min="0" data-f="esw" data-e="${ei}" data-s="${si}" value="${esc(s.w)}" placeholder="—"><input type="number" inputmode="numeric" step="1" min="0" data-f="esr" data-e="${ei}" data-s="${si}" value="${esc(s.r)}" placeholder="—"><input type="number" inputmode="numeric" step="1" min="0" data-f="esrir" data-e="${ei}" data-s="${si}" value="${esc(s.rir)}" placeholder="—"><button class="check ${s.done?'done':''}" data-a="chkes" data-e="${ei}" data-s="${si}">${ICONS.check}</button></div>`;}).join('')}
       <div class="inline-actions"><button class="btn sm alt" data-a="addsetes" data-e="${ei}">${ICONS.plus} Set</button><button class="btn sm ghost" data-a="addwarmes" data-e="${ei}">${ICONS.plus} Warm-up</button><button class="btn sm ghost" data-a="rmsetes" data-e="${ei}" ${e.sets.length<=1?'disabled':''}>Remove</button></div></div>`;
@@ -1109,7 +1123,7 @@ function vHistory() {
 
     <details class="card" id="pr-section"${prOpen}>
       <summary><h2 style="margin:0">Personal records</h2><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
-      <div><input data-f="prsearch" value="${esc(view.prSearch || '')}" placeholder="Search PRs by exercise or muscle..." style="margin-bottom:12px">
+      <div><div class="row" style="margin-bottom:12px"><input data-f="prsearch" enterkeyhint="search" value="${esc(view.searchDraft??view.prSearch??'')}" placeholder="Search PRs by exercise or muscle..."><button class="btn sm" data-a="dosearch">Search</button></div>
       <div id="pr-results">${prListHtml(filteredPrs)}</div></div>
     </details>
 
@@ -1123,13 +1137,13 @@ function vHistory() {
       <summary><h2 style="margin:0">Session History <span class="small" style="color:var(--mute); font-weight:500">(${sessions.length} total)</span></h2><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
       <div>
       ${sessions.slice(0, 10).map(s=>`<details><summary><div class="row"><div class="sp"><b>${esc(s.name)}</b><div class="small" style="margin-top:2px">${esc(dateLabel(s.date))} · ${s.ex.length} exercises · ${Math.round(volume(doneSets([s]))).toLocaleString()} lb</div></div><span class="pill ${s.unfinished?'':'acc'}">${s.unfinished?'Unfinished':'Completed'}</span></div></summary>
-        ${s.note?`<p class="mute" style="margin-top:10px">${esc(s.note)}</p>`:''}
+        ${s.note?`<p class="mute" style="margin-top:10px;white-space:pre-wrap">${esc(s.note)}</p>`:''}
         ${s.ex.map(e=>{
           const cardio = isCardioExercise(e);
           const setsHtml = cardio
             ? e.sets.map(x=>`<div class="small num" style="margin-top:3px">Time Spent: ${esc((x.time||'').trim() || (x.done ? 'Completed' : '—'))}</div>`).join('')
             : e.sets.map((x,i)=>`<div class="small num" style="margin-top:3px">${x.warm?'Warm-up':'Set '+(i+1)}: ${esc(x.w||'—')} lb × ${esc(x.r||'—')} ${x.done?'':'(skipped)'}</div>`).join('');
-          return `<div class="exercise"><b>${esc(e.name)}</b> <span class="small">· ${esc(cleanMuscles(e.muscles).join(', '))}</span>${e.note?`<div class="mute" style="margin-top:4px">${esc(e.note)}</div>`:''}${setsHtml}</div>`;
+          return `<div class="exercise"><b>${esc(e.name)}</b> <span class="small">· ${esc(cleanMuscles(e.muscles).join(', '))}</span>${e.note?`<div class="mute" style="margin-top:4px;white-space:pre-wrap">${esc(e.note)}</div>`:''}${setsHtml}</div>`;
         }).join('')}
         <div class="inline-actions" style="margin-top:12px"><button type="button" class="btn sm ghost" data-a="editses" data-id="${s.id}">Edit session</button><button type="button" class="btn sm danger" data-a="delses" data-id="${s.id}">Delete session</button></div>
       </details>`).join('')||'<div class="empty">No workout history yet.</div>'}
@@ -1143,7 +1157,8 @@ function vSettings() {
     <div class="card"><h2>Rest timer presets</h2><div class="small" style="margin:4px 0 10px">Seconds, separated by commas (up to 8 presets)</div><input data-f="rest" value="${db.rest.join(', ')}"><div class="small num" style="margin-top:8px">Default rest: ${fmt(db.restSel)}</div></div>
     <div class="card"><h2>Default sets</h2><div class="small" style="margin:4px 0 10px">Starting number of working sets when you add an exercise to a routine or a workout. Existing routines are not changed.</div><div class="row"><span class="mute">Sets per exercise</span><span class="sp"></span><button class="btn sm ghost" data-a="defsets" data-d="-1" ${db.defaultSets<=1?'disabled':''}>−</button><b class="num" style="min-width:24px;text-align:center">${db.defaultSets}</b><button class="btn sm ghost" data-a="defsets" data-d="1" ${db.defaultSets>=20?'disabled':''}>+</button></div></div>
     <div class="card"><h2>Backup & restore</h2><p class="mute">Export a JSON archive containing your exercise library, workout routines, workout plans, session history, active workouts, bodyweight logs, and settings.</p><div class="inline-actions"><button class="btn sm" data-a="export">Export JSON</button><button class="btn sm ghost" data-a="import">Import JSON</button></div></div>
-    <div class="card"><h2>Local storage</h2><p class="mute">All data stays on this device inside browser storage. Export a backup before clearing Safari/browser cache.</p><button class="btn sm danger" style="margin-top:8px" data-a="clear">Reset all data</button></div>`;
+    <div class="card"><h2>Local storage</h2><p class="mute">All data stays on this device inside browser storage. Export a backup before clearing Safari/browser cache.</p><button class="btn sm danger" style="margin-top:8px" data-a="clear">Reset all data</button></div>
+    <div class="small" style="text-align:center;margin-top:12px">Version ${APP_VERSION}</div>`;
 }
 
 document.addEventListener('toggle',e=>{ const d=e.target; if(d.tagName==='DETAILS'&&d.id){ d.open?openIds.add(d.id):openIds.delete(d.id); } },true);
@@ -1199,6 +1214,8 @@ function e1rmSeries(key){
 
 function render() {
   const t=view.t;
+  if(t==='history') view.prSearch=lastSearch[t]||'';
+  else if(t==='library'||t==='addexsess'||t==='picktemplate') view.search=lastSearch[t]||'';
   $('#app').innerHTML=
     t==='edit'?vEdit():t==='planedit'?vPlanEdit():t==='session'?vSession():t==='addexsess'?vAddEx():
     t==='library'?vLibrary():t==='libraryedit'?vLibraryEdit():t==='picktemplate'?vLibraryPicker():
@@ -1223,7 +1240,7 @@ function drawTimer() {
 
 function startTimer(sec) {
   db.restSel=sec; db.timerEnd=Date.now()+sec*1000; save(); drawTimer();
-  try { audio=audio||new(window.AudioContext||window.webkitAudioContext)(); audio.resume(); } catch(e) {}
+  resumeAudio(getAudio());
 }
 
 function ding(t) {
@@ -1235,14 +1252,36 @@ function ding(t) {
   }
 }
 
-function beep() {
-  try {
-    audio=audio||new(window.AudioContext||window.webkitAudioContext)();
-    const play=()=>{ const t=audio.currentTime+.02; for(let i=0;i<3;i++) ding(t+i*.16); };
-    if(audio.state==='running') play(); else { const p=audio.resume(); if(p && p.then) p.then(play).catch(()=>{}); else play(); }
-  } catch(e) {}
-  if(navigator.vibrate) navigator.vibrate([90,70,90,70,90]);
+// One shared AudioContext; iOS can leave it suspended or interrupted
+function getAudio() {
+  if(!audio) {
+    try {
+      audio=new(window.AudioContext||window.webkitAudioContext)();
+      audio.addEventListener('statechange',()=>resumeAudio(audio));
+    } catch(e) { console.warn('Audio unavailable',e); }
+  }
+  return audio;
 }
+
+function resumeAudio(ctx=audio) {
+  if(!ctx || ctx.state==='running' || ctx.state==='closed') return Promise.resolve();
+  return ctx.resume().catch(()=>{});
+}
+
+function playDings() { const t=audio.currentTime+.02; for(let i=0;i<3;i++) ding(t+i*.16); }
+
+async function beep() {
+  if(navigator.vibrate) navigator.vibrate([90,70,90,70,90]);
+  const ctx=getAudio(); if(!ctx) { toast('Timer sound unavailable.'); return; }
+  // resume() can hang on iOS until a tap, so stop waiting after 800 ms
+  await Promise.race([ctx.state==='running'?null:ctx.resume().catch(()=>{}), new Promise(r=>setTimeout(r,800))]);
+  if(ctx.state==='running') playDings();
+  else { dingPending=true; toast('Tap anywhere to play the timer sound.'); }
+}
+
+for(const type of ['pointerdown','click']) document.addEventListener(type,()=>{
+  resumeAudio(getAudio()).then(()=>{ if(dingPending && audio?.state==='running') { dingPending=false; playDings(); } });
+},true);
 
 async function exportData() {
   const data=JSON.stringify({...db,version:7},null,2);
@@ -1323,6 +1362,13 @@ function act(a,d,event) {
       break;
     }
     case 'library': view={t:'library',search:'',muscleFilter:'All',equipmentFilter:'all'}; break;
+    case 'dosearch': {
+      const key=view.t==='history'?'prSearch':'search';
+      lastSearch[view.t]=view[key]=view.searchDraft??view[key]??'';
+      delete view.searchDraft;
+      if(key==='prSearch') openIds.add('pr-section');
+      break;
+    }
     case 'filtermuscle': view={...view,muscleFilter:d.m||'All'}; break;
     case 'newlibrary': view={t:'libraryedit',muscleFilter:view.muscleFilter||'All'}; break;
     case 'newlibraryfrompicker': view={t:'libraryedit',returnTo:'addexsess',muscleFilter:view.muscleFilter||'All'}; break;
@@ -1364,13 +1410,13 @@ function act(a,d,event) {
       else { w.ex.push(newEntry); view={t:'picktemplate',id:w.id,editingIndex:null,search:view.search||'',muscleFilter:view.muscleFilter||'All'}; }
       break;
     }
+    case 'swapex': view={t:'addexsess',swapIndex:Number(d.e),search:view.search||'',muscleFilter:view.muscleFilter||'All'}; break;
     case 'addlibrarysession': {
       const item=db.exercises.find(x=>x.id===d.id); if(!item||!sess) break;
       const templateEntry=db.workouts.find(x=>x.id===sess.wid)?.ex.find(x=>x.libraryId===item.id||x.name.toLowerCase()===item.name.toLowerCase());
       const resolvedMuscles = [...cleanMuscles(templateEntry?.muscles || item.muscles)];
       const setCount = resolvedMuscles.includes('Cardio') ? 1 : (templateEntry?.sets||db.defaultSets);
-      sess.ex.push({ exId:item.id, name:item.name, muscles:resolvedMuscles, note:'', sets:Array.from({length:setCount},()=>blank(false)) });
-      view={t:'addexsess',search:view.search||'',muscleFilter:view.muscleFilter||'All'};
+      putExercise(sess,{ exId:item.id, name:item.name, muscles:resolvedMuscles, note:templateEntry?.desc||'', sets:Array.from({length:setCount},()=>blank(false)) });
       break;
     }
     case 'addex': view={t:'picktemplate',id:w.id,search:'',muscleFilter:'All'}; break;
@@ -1417,7 +1463,7 @@ function act(a,d,event) {
       let found = null; for(const w of db.workouts) { const e = w.ex.find(x => x.id === d.id); if(e) { found = e; break; } }
       if(found) {
         const setCount = isCardioExercise(found) ? 1 : found.sets;
-        sess.ex.push({ exId: libIdFor(found), name: found.name, muscles: [...cleanMuscles(found.muscles)], note: '', sets: Array.from({length: setCount}, () => blank(false)) });
+        sess.ex.push({ exId: libIdFor(found), name: found.name, muscles: [...cleanMuscles(found.muscles)], note: found.desc||'', sets: Array.from({length: setCount}, () => blank(false)) });
         view = {t: 'session'};
       }
       break;
@@ -1429,8 +1475,8 @@ function act(a,d,event) {
       const numSets = muscles.includes('Cardio') ? 1 : Math.max(1, Math.min(20, Number(setsInput?.value) || db.defaultSets));
       let libraryItem=db.exercises.find(x=>x.name.toLowerCase()===name.toLowerCase());
       if(!libraryItem) { libraryItem={id:uid(),name,muscles:[...muscles],equipment:inferEquipment(name),custom:true}; db.exercises.push(libraryItem); }
-      sess.ex.push({ exId: libraryItem.id, name: libraryItem.name, muscles: [...muscles], note: '', sets: Array.from({length: numSets}, () => blank(false)) });
-      view = {t: 'addexsess', search: view.search || '', muscleFilter: view.muscleFilter || 'All'};
+      const desc=db.workouts.find(x=>x.id===sess.wid)?.ex.find(x=>x.name.toLowerCase()===libraryItem.name.toLowerCase())?.desc||'';
+      putExercise(sess,{ exId: libraryItem.id, name: libraryItem.name, muscles: [...muscles], note: desc, sets: Array.from({length: numSets}, () => blank(false)) });
       break;
     }
     case 'finish': finish(); return;
@@ -1447,27 +1493,14 @@ function act(a,d,event) {
 
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(b) act(b.dataset.a, b.dataset, e); });
 
+document.addEventListener('keydown',e=>{
+  const f=e.target.dataset?.f;
+  if(e.key==='Enter' && (f==='librarysearch'||f==='prsearch')) { e.preventDefault(); act('dosearch',{}); }
+});
+
 document.addEventListener('input',e=>{
   const t=e.target; const d=t.dataset; const f=d.f; if(!f) return;
-  if(f==='prsearch') {
-    view.prSearch = t.value;
-    const prDetails = $('#pr-section');
-    if (prDetails) prDetails.open = true;
-    const resultsEl = $('#pr-results');
-    if (resultsEl) {
-      const prs = getPRs().sort((a,b)=>b.e1rm-a.e1rm);
-      resultsEl.innerHTML = prListHtml(getFilteredPRs(prs, view.prSearch));
-    }
-    save();
-    return;
-  }
-  if(f==='librarysearch') {
-    view.search=t.value;
-    const cursor=t.selectionStart; render();
-    const input=document.querySelector(`[data-f="${f}"]`);
-    if(input) { input.focus(); input.setSelectionRange(cursor,cursor); }
-    return;
-  }
+  if(f==='prsearch' || f==='librarysearch') { view.searchDraft=t.value; return; }
   if(view.t==='edit') {
     const w=currentWorkout(); if(!w) return;
     if(f==='name') { w.name=t.value; const h=document.querySelector('[data-hdr="routine"]'); if(h) h.textContent=hdrLabel('Routine Editor',w.name); }
@@ -1536,7 +1569,7 @@ setInterval(()=>{
   const c=$('#clock'); if(c) c.textContent=fmt(remaining());
 },250);
 
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden) { drawTimer(); if(db.active) save(); } });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) { resumeAudio(); drawTimer(); if(db.active) save(); } });
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 render();
 </script>
