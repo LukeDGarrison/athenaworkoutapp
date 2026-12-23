@@ -6,31 +6,33 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lift">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#070709">
+<meta name="theme-color" content="#0A0A0B">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>Lift</title>
 <style>
 :root {
   color-scheme: dark;
-  --bg: #070709;
-  --surface: #111115;
-  --surface-2: #18181d;
-  --surface-3: #222229;
-  --ink: #f4f4f6;
-  --ink-dim: #a1a1aa;
-  --mute: #8a8a94;
-  --line: rgba(255, 255, 255, 0.07);
-  --line-strong: rgba(255, 255, 255, 0.14);
-  --acc: #e11d48;
-  --acc-hover: #f43f5e;
-  --acc-soft: rgba(225, 29, 72, 0.14);
-  --acc-border: rgba(225, 29, 72, 0.35);
-  --warm: #f59e0b;
-  --warm-soft: rgba(245, 158, 11, 0.14);
-  --wt: #38bdf8;
-  --radius-lg: 16px;
-  --radius-md: 11px;
+  --bg: #0A0A0B;
+  --surface: #141416;
+  --surface-2: #1E1E21;
+  --surface-3: #28282D;
+  --ink: #F5F2ED;
+  --ink-dim: #A6A29B;
+  --mute: #8C8880;
+  --line: #2B2B30;
+  --line-strong: #3A3A40;
+  --acc: #E5233B;
+  --acc-hover: #F54257;
+  --acc-soft: rgba(229, 35, 59, 0.14);
+  --acc-border: rgba(229, 35, 59, 0.40);
+  --acc-text: #FF7A88;
+  --warm: #F5C518;
+  --warm-soft: rgba(245, 197, 24, 0.14);
+  --warm-border: rgba(245, 197, 24, 0.40);
+  --wt: #F5C518;
+  --radius-lg: 14px;
+  --radius-md: 10px;
   --radius-sm: 8px;
 }
 
@@ -50,16 +52,16 @@ button:active:not(:disabled) { transform: scale(0.97); }
 #app { max-width: 580px; margin: 0 auto; padding: 16px 16px calc(120px + env(safe-area-inset-bottom)); }
 
 .page-header { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 20px; }
-h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.03em; margin: 0; line-height: 1.2; }
+h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.035em; margin: 0; line-height: 1.15; }
 h2 { font-size: 16px; font-weight: 650; letter-spacing: -0.015em; margin: 0; }
-.section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mute); margin: 22px 0 10px; }
+.section-label { font-size: 12px; font-weight: 600; color: var(--mute); margin: 24px 0 10px; }
 p { margin: 8px 0; }
 .mute { color: var(--ink-dim); font-size: 13px; }
 .small { color: var(--mute); font-size: 12px; }
 .num { font-variant-numeric: tabular-nums; }
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px; }
-.card.active-banner { background: linear-gradient(135deg, rgba(225, 29, 72, 0.14), rgba(17, 17, 21, 0.95)); border-color: var(--acc-border); }
+.card.active-banner { background: linear-gradient(135deg, rgba(229, 35, 59, 0.14), rgba(20, 20, 22, 0.95)); border-color: var(--acc-border); }
 
 /* Collapsible Cards Styling */
 details.card { padding: 0; overflow: hidden; margin-bottom: 12px; }
@@ -81,10 +83,10 @@ details.card > div { padding: 0 16px 16px; }
   padding: 10px 16px; border-radius: var(--radius-md); font-weight: 600; font-size: 14px; line-height: 1.2;
 }
 .btn:hover:not(:disabled) { background: var(--acc-hover); }
-.btn.alt { background: var(--acc-soft); color: #fb7185; border-color: var(--acc-border); }
-.btn.alt:hover:not(:disabled) { background: rgba(225, 29, 72, 0.22); }
-.btn.danger { background: transparent; color: #f87171; border-color: rgba(248, 113, 113, 0.25); }
-.btn.danger:hover:not(:disabled) { background: rgba(248, 113, 113, 0.1); }
+.btn.alt { background: var(--acc-soft); color: var(--acc-text); border-color: var(--acc-border); }
+.btn.alt:hover:not(:disabled) { background: rgba(229, 35, 59, 0.22); }
+.btn.danger { background: transparent; color: var(--acc-text); border-color: var(--acc-border); }
+.btn.danger:hover:not(:disabled) { background: var(--acc-soft); }
 .btn.ghost { background: var(--surface-2); color: var(--ink-dim); border-color: var(--line); }
 .btn.ghost:hover:not(:disabled) { background: var(--surface-3); color: var(--ink); }
 .btn.sm { font-size: 13px; padding: 7px 12px; border-radius: var(--radius-sm); }
@@ -104,7 +106,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--a
 
 nav {
   position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; display: flex;
-  background: rgba(12, 12, 15, 0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  background: rgba(10, 10, 11, 0.88); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
   border-top: 1px solid var(--line); padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
 }
 nav button {
@@ -123,26 +125,28 @@ nav button.on { color: var(--acc); }
   display: inline-flex; align-items: center; border-radius: 99px; padding: 4px 10px;
   background: var(--surface-2); border: 1px solid var(--line); font-size: 11px; font-weight: 600; color: var(--ink-dim); white-space: nowrap;
 }
-.pill.title-pill { min-width: 0; max-width: 65%; }
+.pill.title-pill { min-width: 0; max-width: 65%; background: transparent; border-color: transparent; padding: 4px 0; color: var(--mute); }
 .pill.title-pill > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pill.acc { background: var(--acc-soft); border-color: var(--acc-border); color: #fb7185; }
+.pill.acc { background: var(--acc-soft); border-color: var(--acc-border); color: var(--acc-text); }
 
 .inline-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 
 .exercise { padding: 12px 0; border-top: 1px solid var(--line); }
-.setgrid { display: grid; grid-template-columns: 34px 1fr 1fr 1fr 38px; gap: 6px; align-items: center; margin-top: 8px; }
-.setgrid.cardio-row { grid-template-columns: 1fr 38px; margin-top: 10px; }
-.setgrid.head { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mute); text-align: center; margin-top: 14px; padding-bottom: 2px; }
-.setgrid.head.cardio-head { grid-template-columns: 1fr 38px; text-align: left; }
-.setgrid.is-done input { background: rgba(225, 29, 72, 0.06); border-color: rgba(225, 29, 72, 0.2); color: var(--ink); }
+.exblock { padding: 14px 0; border-top: 1px solid var(--line); }
+.exblock.done-ex { opacity: .85; }
+.setgrid { display: grid; grid-template-columns: 42px 1fr 1fr 1fr 44px; gap: 8px; align-items: center; margin-top: 8px; }
+.setgrid input { height: 44px; }
+.setgrid.cardio-row { grid-template-columns: 1fr 44px; margin-top: 10px; }
+.setgrid.head { font-size: 12px; font-weight: 600; color: var(--mute); text-align: center; margin-top: 14px; padding-bottom: 2px; }
+.setgrid.head.cardio-head { grid-template-columns: 1fr 44px; text-align: left; }
 .time-input { text-align: left; font-variant-numeric: tabular-nums; font-weight: 600; }
 .setbadge {
-  height: 38px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2);
+  height: 44px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2);
   font-size: 12px; font-weight: 700; color: var(--ink-dim); display: flex; align-items: center; justify-content: center;
 }
-.setbadge.warm { background: var(--warm-soft); border-color: rgba(245, 158, 11, 0.35); color: var(--warm); }
+.setbadge.warm { background: var(--warm-soft); border-color: var(--warm-border); color: var(--warm); }
 .check {
-  height: 38px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  height: 44px; width: 44px; border: 1px solid var(--line-strong); border-radius: 50%;
   background: var(--surface-2); color: var(--mute); display: flex; align-items: center; justify-content: center;
 }
 .check.done { background: var(--acc); border-color: var(--acc); color: #fff; }
@@ -159,12 +163,14 @@ nav button.on { color: var(--acc); }
 
 #timer {
   position: fixed; z-index: 9; left: 12px; right: 12px; bottom: calc(68px + env(safe-area-inset-bottom));
-  max-width: 556px; margin: 0 auto; background: rgba(18, 18, 22, 0.9); backdrop-filter: blur(20px);
+  max-width: 556px; margin: 0 auto; background: rgba(20, 20, 22, 0.92); backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px); color: var(--ink); border: 1px solid var(--acc-border);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65); border-radius: var(--radius-lg); padding: 12px 14px; display: none;
 }
 #clock { color: var(--ink); font-size: 26px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 #timer.running #clock { color: var(--acc); }
+#timer.idle { border-color: var(--warm-border); }
+#timer.idle #clock { color: var(--warm); }
 .timerbtn {
   border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 7px 10px;
   background: var(--surface-3); color: var(--ink); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
@@ -184,7 +190,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 }
 .calday.hasw { background: var(--acc-soft); color: var(--ink); font-weight: 650; }
 .calday.today { border-color: var(--line-strong); color: var(--ink); }
-.calday.sel { border-color: var(--acc); background: rgba(225, 29, 72, 0.22); color: #fff; }
+.calday.sel { border-color: var(--acc); background: rgba(229, 35, 59, 0.22); color: #fff; }
 .dots { display: flex; gap: 3px; height: 6px; align-items: center; }
 .dots b { display: block; width: 5px; height: 5px; border-radius: 50%; }
 .dots .dw { background: var(--acc); }
@@ -197,7 +203,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 .last-time { display: inline-block; margin-top: 8px; padding: 5px 9px; border-radius: 6px; background: var(--surface-2); color: var(--ink-dim); font-size: 12px; font-variant-numeric: tabular-nums; }
 
 .plan {
-  border: 1px solid var(--acc-border); background: linear-gradient(135deg, rgba(225, 29, 72, 0.07), rgba(17, 17, 21, 0.6));
+  border: 1px solid var(--acc-border); background: linear-gradient(135deg, rgba(229, 35, 59, 0.07), rgba(20, 20, 22, 0.6));
   border-radius: var(--radius-lg); padding: 14px 12px 2px; margin-bottom: 14px;
 }
 .plan > .row { padding: 0 4px 12px; }
@@ -208,10 +214,11 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 
 .muscle-map { margin-top: 10px; }
 .mm-head { display: flex; justify-content: flex-end; margin-bottom: 6px; }
-.mflip { display: inline-flex; align-items: center; gap: 7px; background: var(--surface-3); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; font-size: 12px; font-weight: 600; color: var(--ink); }
-.mflip svg { flex: none; }
-.mm-body { display: flex; gap: 14px; align-items: center; }
-.mm-fig { flex: 0 0 50%; max-width: 210px; }
+.mseg { display: inline-flex; gap: 2px; padding: 2px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.mseg button { border: 0; background: transparent; color: var(--mute); font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 6px; }
+.mseg button[aria-pressed="true"] { background: var(--acc); color: #fff; }
+.mm-body { display: flex; gap: 16px; align-items: center; }
+.mm-fig { flex: 0 0 52%; max-width: 240px; }
 .mfig { width: 100%; height: auto; display: block; }
 .muscle-map[data-side="front"] .mfig.back, .muscle-map[data-side="back"] .mfig.front { display: none; }
 .mreg { stroke: var(--surface); stroke-width: 1.6; stroke-linejoin: round; }
@@ -234,14 +241,15 @@ input, textarea, select { font-size: 16px; }
 .sheet .row { margin-top: 18px; } .sheet .btn { flex: 1; }
 .dsum { font-size: 12px; font-weight: 600; color: var(--ink-dim); padding: 8px 0; }
 .dsum::before { content: "▸ "; } details[open] > .dsum::before { content: "▾ "; }
-.card.done-ex { padding: 12px 16px; opacity: .85; }
 .card[data-ex] { scroll-margin-top: calc(env(safe-area-inset-top) + 12px); }
 .exsum { display: flex; align-items: center; gap: 10px; }
 #timer.idle { padding: 8px 12px; } #timer.idle #clock { font-size: 18px; }
 .spark { width: 100%; height: 56px; display: block; margin-top: 10px; overflow: visible; }
-.delta { font-style: normal; font-size: 11px; font-weight: 700; margin-left: 6px; } .delta.up { color: #4ade80; } .delta.dn { color: #f87171; }
+.delta { font-style: normal; font-size: 11px; font-weight: 700; margin-left: 6px; } .delta.up { color: var(--ink); } .delta.dn { color: var(--acc-text); }
 .prd > summary { display: flex; align-items: center; gap: 10px; }
 @media (min-width: 560px) { .statgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 </style>
 <base target="_blank">
 </head>
@@ -345,7 +353,7 @@ const cleanMuscles = m => {
 const readMuscles = o => cleanMuscles(o && (Array.isArray(o.muscles) ? o.muscles : o.muscle));
 const onlyOther = m => m.length === 1 && m[0] === 'Other';
 const toggleTag = (list, m) => { if (m === 'Other') return ['Other']; return cleanMuscles(list.includes(m) ? list.filter(x => x !== m) : [...list, m]); };
-const tagPills = m => cleanMuscles(m).map(x => `<span class="pill acc" style="padding:2px 8px;font-size:10px">${esc(x)}</span>`).join('');
+const tagPills = m => `<span class="small">${esc(cleanMuscles(m).join(', '))}</span>`;
 const isCardioExercise = e => cleanMuscles(e && e.muscles).includes('Cardio');
 
 const FREEWEIGHTS_MISC = 'freeweights/misc';
@@ -467,6 +475,8 @@ function normalize(raw) {
   if (!d.rest.includes(d.restSel)) d.restSel=d.rest[0];
   d.timerEnd = Number(raw.timerEnd) || null;
   d.bodyweight = Array.isArray(raw.bodyweight) ? raw.bodyweight.filter(x=>x&&Number(x.weight)>0).map(x=>({ date:x.date || new Date().toISOString(), weight:Number(x.weight) })) : [];
+  const bwTime = x => { const t = new Date(x.date).getTime(); return Number.isFinite(t) ? t : 0; };
+  d.bodyweight.sort((a, b) => bwTime(a) - bwTime(b));
 
   // Repair exercise identity: point every logged exercise at its library item so PRs and history group correctly.
   {
@@ -505,13 +515,21 @@ let view={t:'workouts'};
 const APP_VERSION = '1.16';
 let audio=null, dingPending=false;
 const lastSearch={};
-let openIds=new Set(), tmOpen=false, okOnce=false, curA=null, curD=null, toastT=null;
+let openIds=new Set(), tmOpen=false, okOnce=false, curA=null, curD=null, toastT=null, saveT=null, savePending=false;
 
 function save() {
+  clearTimeout(saveT); saveT=null; savePending=false;
   try {
     localStorage.setItem('lift.v4',JSON.stringify(db));
     localStorage.removeItem('lift.v3'); localStorage.removeItem('lift.v2'); localStorage.removeItem('lift.v1');
   } catch(e) { toast('Storage is full or unavailable. Export a backup before continuing.'); }
+}
+
+// Typing saves are batched; pagehide/visibilitychange flush the last edit.
+function queueSave() {
+  savePending=true;
+  clearTimeout(saveT);
+  saveT=setTimeout(save,300);
 }
 
 function remaining() { return db.timerEnd ? Math.max(0,Math.ceil((db.timerEnd-Date.now())/1000)) : 0; }
@@ -643,8 +661,9 @@ function saveEditedSession() {
 }
 
 function doneSets(sessions) { return sessions.flatMap(s=>s.ex.filter(e=>!isCardioExercise(e)).flatMap(e=>e.sets.filter(x=>x.done&&!x.warm))); }
-function volume(sets) { return sets.reduce((n,s)=>n+(Number(s.w)||0)*(Number(s.r)||0),0); }
-function estimated1RM(set) { const w=Number(set.w)||0; const r=Number(set.r)||0; if(w<=0 || r<=0) return 0; return w*(1+Math.min(r,30)/30); }
+const pos = v => { const n=Number(v); return Number.isFinite(n) && n>0 ? n : 0; };
+function volume(sets) { return sets.reduce((n,s)=>n+pos(s.w)*pos(s.r),0); }
+function estimated1RM(set) { const w=pos(set.w), r=pos(set.r); if(w===0 || r===0) return 0; return w*(1+Math.min(r,30)/30); }
 
 // Canonical identity of an exercise: the library item (by id, then by name). Falls back to the name.
 function makeExKeyer() {
@@ -675,9 +694,9 @@ function getPRs() {
         const key=kx(e.exId,e.name); const lib=kx.item(e.exId,e.name);
         if(!records[key]) records[key]={ key, name:lib?lib.name:e.name, weight:0, e1rm:0, volume:0, muscles:lib?lib.muscles:e.muscles };
         const p=records[key];
-        p.weight=Math.max(p.weight,Number(set.w)||0);
+        p.weight=Math.max(p.weight,pos(set.w));
         p.e1rm=Math.max(p.e1rm,estimated1RM(set));
-        p.volume=Math.max(p.volume,(Number(set.w)||0)*(Number(set.r)||0));
+        p.volume=Math.max(p.volume,pos(set.w)*pos(set.r));
       }
     }
   }
@@ -703,13 +722,13 @@ function muscleDiagram(exList) {
   if (!Object.keys(counts).length) return '<div class="empty" style="padding:14px 6px">' + (hadTags ? 'Cardio exercises are not shown on the diagram.' : 'Add exercises to see which muscle groups this workout trains.') + '</div>';
 
   const max = Math.max(1, ...Object.values(counts));
-  const PRIMARY = '#d92d20', SECONDARY = '#f5c518';
+  const PRIMARY = '#E5233B', SECONDARY = '#F5C518';
   const isPrimary = c => c >= max * 0.5;
   const fillFor = tag => {
-    if (tag === 'sil') return '#4a4e70';
-    if (tag === 'hair') return '#272b46';
+    if (tag === 'sil') return '#4A4A52';
+    if (tag === 'hair') return '#1E1E21';
     const c = counts[tag];
-    if (!c) return '#2d3150';
+    if (!c) return '#232327';
     return isPrimary(c) ? PRIMARY : SECONDARY;
   };
 
@@ -741,7 +760,7 @@ function muscleDiagram(exList) {
   const group = (title, color, list) => !list.length ? '' : '<div class="mgroup"><h4><span class="mdot" style="background:' + color + '"></span>' + title + '</h4>' + chips(list) + '</div>';
 
   return '<div class="muscle-map" data-side="' + side + '">' +
-    '<div class="mm-head"><button type="button" class="mflip" data-a="mside" aria-label="Flip body view"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15 6.7l3-2.7"/><path d="M16 16h5v5"/></svg>Flip</button></div>' +
+    '<div class="mm-head"><div class="mseg" role="group" aria-label="Body view"><button type="button" data-a="mside" data-s="front" aria-pressed="' + (side === 'front') + '">Front</button><button type="button" data-a="mside" data-s="back" aria-pressed="' + (side === 'back') + '">Back</button></div></div>' +
     '<div class="mm-body"><div class="mm-fig">' + fig('front', ART_FRONT) + fig('back', ART_BACK) + '</div>' +
     '<div class="mm-legend">' + group('Primary', PRIMARY, primary) + group('Secondary', SECONDARY, secondary) + '</div></div></div>';
 }
@@ -753,7 +772,7 @@ function workoutCard(w) {
   const totalSets = workoutSetTotal(w);
   const cardioCount = w.ex.filter(isCardioExercise).length;
   const badge = totalSets ? `${totalSets} sets` : (cardioCount ? `${cardioCount} cardio` : '0 sets');
-  return `<div class="card"><div class="row" style="align-items:flex-start"><div class="sp"><h2>${esc(w.name||'Untitled workout')}</h2><div class="mute" style="margin-top:3px">${w.ex.length} exercise${w.ex.length===1?'':'s'}</div></div><span class="pill num">${badge}</span></div><div class="inline-actions"><button class="btn sm" data-a="start" data-id="${w.id}">${ICONS.play} Start</button><button class="btn sm ghost" data-a="edit" data-id="${w.id}">Details</button><button class="btn sm ghost" data-a="duplicate" data-id="${w.id}">Duplicate</button></div></div>`;
+  return `<div class="card"><div class="row" style="align-items:flex-start"><div class="sp"><h2>${esc(w.name||'Untitled workout')}</h2><div class="mute" style="margin-top:3px">${w.ex.length} exercise${w.ex.length===1?'':'s'}</div></div><span class="small num" style="color:var(--ink-dim);font-weight:600">${badge}</span></div><div class="inline-actions"><button class="btn sm" data-a="start" data-id="${w.id}">${ICONS.play} Start</button><button class="btn sm ghost" data-a="edit" data-id="${w.id}">Details</button><button class="btn sm ghost" data-a="duplicate" data-id="${w.id}">Duplicate</button></div></div>`;
 }
 
 function planBlock(p, index) {
@@ -779,7 +798,7 @@ function vWorkouts() {
   const inPlan=new Set(db.plans.flatMap(p=>p.workoutIds));
   const ungrouped=db.workouts.filter(w=>!inPlan.has(w.id));
   return `<div class="page-header"><h1>Workouts</h1><div class="row" style="gap:8px"><button class="btn sm ghost" data-a="newplan">${ICONS.plus} Plan</button><button class="btn sm" data-a="new">${ICONS.plus} New</button></div></div>
-  ${db.active?`<div class="card active-banner"><div class="row"><div class="sp"><div class="small" style="color:#fb7185;font-weight:700;text-transform:uppercase;letter-spacing:.05em">In Progress</div><h2 style="margin-top:2px">${esc(db.active.name)}</h2><div class="mute">${db.active.ex.length} exercises</div></div><button class="btn sm" data-a="resume">Resume</button></div></div>`:''}
+  ${db.active?`<div class="card active-banner"><div class="row"><div class="sp"><div class="small" style="color:var(--acc-text);font-weight:700">In progress</div><h2 style="margin-top:2px">${esc(db.active.name)}</h2><div class="mute">${db.active.ex.length} exercises</div></div><button class="btn sm" data-a="resume">Resume</button></div></div>`:''}
   ${db.plans.map((p, i) => planBlock(p, i)).join('')}
   ${db.plans.length&&ungrouped.length?'<div class="section-label">Ungrouped workouts</div>':''}
   ${ungrouped.map(workoutCard).join('') || (db.workouts.length?'':'<div class="card empty">No workouts yet. Tap <b>+ New</b> to build your first routine.</div>')}`;
@@ -800,7 +819,7 @@ function vPlanEdit() {
     ${ws.some(w=>w.ex.length)?muscleDiagram(ws.flatMap(w=>w.ex)):'<div class="empty" style="padding:14px 6px">Add workouts with exercises to see which muscle groups this plan trains.</div>'}</div>
     <div class="section-label">Workouts in plan (${ws.length})</div>
     ${ws.length?'<div class="small" style="margin:-4px 0 10px">Removing a workout from a plan does not delete it.</div>':''}
-    ${ws.map((w,i)=>`<div class="card"><div class="row"><span class="pill num">#${i+1}</span><div class="sp"><b>${esc(w.name||'Untitled workout')}</b><div class="small num">${meta(w)}</div></div>
+    ${ws.map((w,i)=>`<div class="card"><div class="row"><span class="small num" style="min-width:22px;font-weight:650">#${i+1}</span><div class="sp"><b>${esc(w.name||'Untitled workout')}</b><div class="small num">${meta(w)}</div></div>
     <button class="btn sm ghost" data-a="planup" data-wi="${i}" ${i===0?'disabled':''}>↑</button>
     <button class="btn sm ghost" data-a="plandown" data-wi="${i}" ${i===ws.length-1?'disabled':''}>↓</button>
     <button class="btn sm danger" data-a="planrm" data-id="${w.id}">Remove</button></div></div>`).join('')||'<div class="card empty">No workouts in this plan yet. Add some below.</div>'}
@@ -817,7 +836,7 @@ function vEdit() {
     <div class="section-label">Exercises (${w.ex.length})</div>
     ${w.ex.map((e,i)=>{
       const cardio = isCardioExercise(e);
-      return `<div class="card"><div class="row"><span class="pill num">#${i+1}</span><span class="sp"></span>
+      return `<div class="card"><div class="row"><span class="small num" style="min-width:22px;font-weight:650">#${i+1}</span><span class="sp"></span>
       <button class="btn sm ghost" data-a="up" data-i="${i}" ${i===0?'disabled':''}>↑</button>
       <button class="btn sm ghost" data-a="down" data-i="${i}" ${i===w.ex.length-1?'disabled':''}>↓</button>
       <button class="btn sm danger" data-a="delex" data-i="${i}">Remove</button></div>
@@ -838,7 +857,7 @@ function vSession() {
   const done=a.ex.reduce((n,e)=>n+(isCardioExercise(e)?(isExerciseCompleted(e)?1:0):e.sets.filter(s=>s.done).length),0);
   const pct=Math.round(done/Math.max(1,total)*100);
 
-  return `<div class="page-header"><button class="btn sm ghost" data-a="back">${ICONS.back} Workouts</button><span class="pill num" id="elapsed">${elapsed()}</span><button class="btn sm" data-a="finish">Finish</button></div>
+  return `<div class="page-header"><button class="btn sm ghost" data-a="back">${ICONS.back} Workouts</button><span class="small num" id="elapsed" style="color:var(--ink);font-weight:650">${elapsed()}</span><button class="btn sm" data-a="finish">Finish</button></div>
     <h1 style="margin-bottom:14px">${esc(a.name)}</h1>
     <div class="card"><div class="row"><span class="mute"><b class="num" style="color:var(--ink)">${done}</b> of <span class="num">${total}</span> completed</span><span class="sp"></span><span class="pill acc num">${pct}%</span></div>
     <div class="progress"><i style="width:${pct}%"></i></div>
@@ -854,7 +873,7 @@ function vSession() {
 
       if (cardio) {
         const s = e.sets[0] || blank(false);
-        return `<div class="card" data-ex="${ei}">
+        return `<div class="exblock" data-ex="${ei}">
           <div class="row" style="align-items:flex-start">
             <div class="sp"><h2>${esc(e.name||'Cardio')}</h2><div class="small" style="margin-top:2px">Cardio</div></div>
             <div class="row" style="gap:4px">
@@ -878,10 +897,10 @@ function vSession() {
       const prev=prevSets(e);
       if(e.sets.length&&e.sets.every(x=>x.done)&&!(view.open&&view.open[ei])) {
         const ws=e.sets.filter(x=>x.done&&!x.warm);
-        return `<div class="card done-ex" data-ex="${ei}"><div class="exsum"><span style="color:var(--acc)">${ICONS.check}</span><div class="sp"><b>${esc(e.name)}</b><div class="small num">${ws.map(x=>esc(x.w||'?')+'×'+esc(x.r||'?')).join(', ')||'Done'}</div></div><button class="btn sm ghost" data-a="exopen" data-e="${ei}">Edit</button></div></div>`;
+        return `<div class="exblock done-ex" data-ex="${ei}"><div class="exsum"><span style="color:var(--acc)">${ICONS.check}</span><div class="sp"><b>${esc(e.name)}</b><div class="small num">${ws.map(x=>esc(x.w||'?')+'×'+esc(x.r||'?')).join(', ')||'Done'}</div></div><button class="btn sm ghost" data-a="exopen" data-e="${ei}">Edit</button></div></div>`;
       }
       let workIdx=0;
-      return `<div class="card" data-ex="${ei}">
+      return `<div class="exblock" data-ex="${ei}">
         <div class="row" style="align-items:flex-start">
           <div class="sp"><h2>${esc(e.name||'Exercise')}</h2><div class="small" style="margin-top:2px">${esc(cleanMuscles(e.muscles).join(', '))} · Target ${esc(template?.target||'8-12')} reps</div></div>
           <div class="row" style="gap:4px">
@@ -936,7 +955,7 @@ function vAddEx() {
   const swapping=view.swapIndex!=null;
   const inSession=new Set(a.ex.filter((e,i)=>i!==view.swapIndex).map(e=>(e.name||'').trim().toLowerCase()));
   const items=db.exercises.filter(e=>!inSession.has(e.name.toLowerCase())).filter(e=>mf==='All' || (mf==='Custom' ? !!e.custom : (e.muscles||['Other']).includes(mf))).filter(e=>eqf==='all' || normalizeEquipment(e.equipment)===eqf).filter(e=>!q || e.name.toLowerCase().includes(q) || (e.muscles||['Other']).join(' ').toLowerCase().includes(q) || (e.custom && 'custom'.includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
-  return `<div class="page-header"><button class="btn sm ghost" data-a="backsession">${ICONS.back} Workout</button><span class="pill acc num">${a.ex.length} in workout</span></div>
+  return `<div class="page-header"><button class="btn sm ghost" data-a="backsession">${ICONS.back} Workout</button><span class="small num" style="color:var(--ink-dim);font-weight:600">${a.ex.length} in workout</span></div>
     <h1 style="margin-bottom:14px">${swapping?'Switch exercise':'Add Exercise'}</h1>
     <div class="card"><label style="margin-top:0">Search by name or muscle group</label><div class="row"><input data-f="librarysearch" enterkeyhint="search" value="${esc(view.searchDraft??view.search??'')}" placeholder="e.g. Bench Press, Chest, Custom..."><button class="btn sm" data-a="dosearch">Search</button></div>
     ${eqSelectHtml(eqf)}
@@ -947,7 +966,7 @@ function vAddEx() {
     <div style="width:100px"><label>Sets</label><input id="customexsets" type="number" min="1" max="20" value="${db.defaultSets}"></div>
     <button class="btn sm alt" data-a="addcustomex" style="margin-top:12px">${ICONS.plus} Add new exercise</button></div>
     <div class="section-label">${items.length} matching exercises</div>
-    ${items.map(e=>`<div class="card"><div class="row"><div class="sp"><b>${esc(e.name)}</b><div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap">${tagPills(e.muscles)}${e.custom?'<span class="pill" style="padding:2px 8px;font-size:10px;background:var(--warm-soft);border-color:rgba(245,158,11,0.35);color:var(--warm)">Custom</span>':''}</div></div><button class="btn sm" data-a="addlibrarysession" data-id="${e.id}">${ICONS.plus} Add</button></div></div>`).join('')||'<div class="card empty">No matching exercises. Create one above to add it to your library.</div>'}`;
+    ${items.map(e=>`<div class="card"><div class="row"><div class="sp"><b>${esc(e.name)}</b><div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap">${tagPills(e.muscles)}${e.custom?'<span class="small" style="color:var(--warm);font-weight:600">Custom</span>':''}</div></div><button class="btn sm" data-a="addlibrarysession" data-id="${e.id}">${ICONS.plus} Add</button></div></div>`).join('')||'<div class="card empty">No matching exercises. Create one above to add it to your library.</div>'}`;
 }
 
 function vLibrary() {
@@ -961,14 +980,14 @@ function vLibrary() {
     <div class="chips" style="margin-top:10px">${['All','Custom',...MUSCLES].map(m=>`<button class="chip ${mf===m?'on':''}" data-a="filtermuscle" data-m="${m}">${m}</button>`).join('')}</div>
     <div class="small" style="margin-top:10px">${db.exercises.length} exercises saved. Edit or delete any exercise in your library.</div></div>
     <div class="section-label">${items.length} exercises</div>
-    ${items.map(e=>`<div class="card"><div class="row"><div class="sp"><b>${esc(e.name)}</b><div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap">${tagPills(e.muscles)}${e.custom?'<span class="pill" style="padding:2px 8px;font-size:10px;background:var(--warm-soft);border-color:rgba(245,158,11,0.35);color:var(--warm)">Custom</span>':''}</div></div><button class="btn sm ghost" data-a="editlibrary" data-id="${e.id}">Edit</button><button class="btn sm danger" data-a="deletelibraryitem" data-id="${e.id}">Delete</button></div></div>`).join('')||'<div class="card empty">No exercises match your search or filters.</div>'}`;
+    ${items.map(e=>`<div class="card"><div class="row"><div class="sp"><b>${esc(e.name)}</b><div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap">${tagPills(e.muscles)}${e.custom?'<span class="small" style="color:var(--warm);font-weight:600">Custom</span>':''}</div></div><button class="btn sm ghost" data-a="editlibrary" data-id="${e.id}">Edit</button><button class="btn sm danger" data-a="deletelibraryitem" data-id="${e.id}">Delete</button></div></div>`).join('')||'<div class="card empty">No exercises match your search or filters.</div>'}`;
 }
 
 function vLibraryEdit() {
   const e=db.exercises.find(x=>x.id===view.exerciseId);
   const isNew=!e;
   const currentMuscles=e ? cleanMuscles(e.muscles) : cleanMuscles(view.muscleFilter && view.muscleFilter!=='All' && view.muscleFilter!=='Custom' ? view.muscleFilter : 'Other');
-  return `<div class="page-header"><button class="btn sm ghost" data-a="libraryback">${ICONS.back} Library</button><span class="pill">${isNew?'New exercise':'Edit exercise'}</span></div>
+  return `<div class="page-header"><button class="btn sm ghost" data-a="libraryback">${ICONS.back} Library</button><span class="small">${isNew?'New exercise':'Edit exercise'}</span></div>
     <h1 style="margin-bottom:14px">${isNew?'Add Exercise':'Edit Exercise'}</h1>
     <div class="card"><label style="margin-top:0">Exercise name</label><input id="libraryname" maxlength="80" value="${esc(e?.name||'')}" placeholder="e.g. Single-Arm Cable Row" autofocus>
     <label>Muscle groups</label><div class="chips" id="librarytags" data-tags style="margin-top:0">${MUSCLES.map(m=>`<button class="chip ${currentMuscles.includes(m)?'on':''}" data-a="tagchip" data-m="${m}">${m}</button>`).join('')}</div>
@@ -985,13 +1004,13 @@ function vLibraryPicker() {
   const inWorkout=new Set(w.ex.map(e=>(e.name||'').trim().toLowerCase()));
   const items=db.exercises.filter(e=>!inWorkout.has(e.name.toLowerCase())).filter(e=>mf==='All' || (mf==='Custom' ? !!e.custom : (e.muscles||['Other']).includes(mf))).filter(e=>!q || e.name.toLowerCase().includes(q) || (e.muscles||['Other']).join(' ').toLowerCase().includes(q) || (e.custom && 'custom'.includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
   const isSwapping=view.editingIndex!==null && view.editingIndex!==undefined;
-  return `<div class="page-header"><button class="btn sm ghost" data-a="backedit">${ICONS.back} Workout</button><span class="pill ${isSwapping?'':'acc num'}">${isSwapping?'Choose exercise':w.ex.length+' in workout'}</span></div>
+  return `<div class="page-header"><button class="btn sm ghost" data-a="backedit">${ICONS.back} Workout</button><span class="small num" style="${isSwapping?'':'color:var(--ink-dim);font-weight:600'}">${isSwapping?'Choose exercise':w.ex.length+' in workout'}</span></div>
     <h1 style="margin-bottom:14px">Exercise Library</h1>
     <div class="card"><label style="margin-top:0">Search by name or muscle group</label><div class="row"><input data-f="librarysearch" enterkeyhint="search" value="${esc(view.searchDraft??view.search??'')}" placeholder="e.g. Row, Back, Custom..."><button class="btn sm" data-a="dosearch">Search</button></div>
     <div class="chips" style="margin-top:10px">${['All','Custom',...MUSCLES].map(m=>`<button class="chip ${mf===m?'on':''}" data-a="filtermuscle" data-m="${m}">${m}</button>`).join('')}</div>
     <button class="btn sm alt" data-a="newlibraryfromtemplate" style="margin-top:12px">${ICONS.plus} Create exercise</button></div>
     <div class="section-label">${items.length} matching exercises</div>
-    ${items.map(e=>`<div class="card"><div class="row"><div class="sp"><b>${esc(e.name)}</b><div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap">${tagPills(e.muscles)}${e.custom?'<span class="pill" style="padding:2px 8px;font-size:10px;background:var(--warm-soft);border-color:rgba(245,158,11,0.35);color:var(--warm)">Custom</span>':''}</div></div><button class="btn sm" data-a="selectlibrarytemplate" data-id="${e.id}">${ICONS.plus} Add</button></div></div>`).join('')||'<div class="card empty">No matches. Create a new exercise to add it to your library.</div>'}`;
+    ${items.map(e=>`<div class="card"><div class="row"><div class="sp"><b>${esc(e.name)}</b><div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap">${tagPills(e.muscles)}${e.custom?'<span class="small" style="color:var(--warm);font-weight:600">Custom</span>':''}</div></div><button class="btn sm" data-a="selectlibrarytemplate" data-id="${e.id}">${ICONS.plus} Add</button></div></div>`).join('')||'<div class="card empty">No matches. Create a new exercise to add it to your library.</div>'}`;
 }
 
 function vEditsess() {
@@ -1057,7 +1076,7 @@ function vCalendar() {
     const ws=byDay[cal.sel]||[];
     const bs=wtByDay[cal.sel]||[];
     detail=`<hr><div class="small" style="font-weight:600;color:var(--ink)">${esc(dateLabel(new Date(y,m-1,d)))}</div>
-      ${ws.map(s=>{const ds=doneSets([s]);return `<div class="exercise" style="padding-bottom:4px"><b>${esc(s.name)}</b><div class="small num">${ds.length} working sets · ${Math.round(volume(ds)).toLocaleString()} lb·reps</div></div>`;}).join('')}
+      ${ws.map(s=>{const ds=doneSets([s]);return `<div class="exercise" style="padding-bottom:4px"><b>${esc(s.name)}</b><div class="small num">${ds.length} working sets · ${Math.round(volume(ds)).toLocaleString()} lb volume</div></div>`;}).join('')}
       ${bs.map(x=>`<div class="row exercise" style="padding-bottom:4px"><span class="small">Bodyweight${(()=>{const t=new Date(x.date);return isNaN(t)?'':' · '+t.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});})()}</span><span class="sp"></span><b class="num">${x.weight} lb</b></div>`).join('')}
       ${!ws.length&&!bs.length?'<div class="small" style="margin-top:6px">No activity logged on this date.</div>':''}`;
   }
@@ -1136,7 +1155,7 @@ function vHistory() {
     <details class="card" id="history-section">
       <summary><h2 style="margin:0">Session History <span class="small" style="color:var(--mute); font-weight:500">(${sessions.length} total)</span></h2><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
       <div>
-      ${sessions.slice(0, 10).map(s=>`<details><summary><div class="row"><div class="sp"><b>${esc(s.name)}</b><div class="small" style="margin-top:2px">${esc(dateLabel(s.date))} · ${s.ex.length} exercises · ${Math.round(volume(doneSets([s]))).toLocaleString()} lb</div></div><span class="pill ${s.unfinished?'':'acc'}">${s.unfinished?'Unfinished':'Completed'}</span></div></summary>
+      ${sessions.slice(0, 10).map(s=>`<details><summary><div class="row"><div class="sp"><b>${esc(s.name)}</b><div class="small" style="margin-top:2px">${esc(dateLabel(s.date))} · ${s.ex.length} exercises · ${Math.round(volume(doneSets([s]))).toLocaleString()} lb volume</div></div><span class="pill ${s.unfinished?'':'acc'}">${s.unfinished?'Unfinished':'Completed'}</span></div></summary>
         ${s.note?`<p class="mute" style="margin-top:10px;white-space:pre-wrap">${esc(s.note)}</p>`:''}
         ${s.ex.map(e=>{
           const cardio = isCardioExercise(e);
@@ -1419,9 +1438,9 @@ function act(a,d,event) {
 
   switch(a) {
     case 'mside': {
-      const here = event && event.target.closest ? event.target.closest('.muscle-map') : null;
-      muscleSide = (here ? here.dataset.side : muscleSide) === 'back' ? 'front' : 'back';
+      muscleSide = d.s === 'back' ? 'back' : 'front';
       document.querySelectorAll('.muscle-map').forEach(el => { el.dataset.side = muscleSide; });
+      document.querySelectorAll('.mseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === muscleSide ? 'true' : 'false'));
       return;
     }
     case 'go': view={t:d.go}; if(d.go==='history') calReset(); break;
@@ -1606,6 +1625,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(
 document.addEventListener('keydown',e=>{
   const f=e.target.dataset?.f;
   if(e.key==='Enter' && (f==='librarysearch'||f==='prsearch')) { e.preventDefault(); act('dosearch',{}); }
+  if((e.key==='Enter'||e.key===' ') && e.target.matches?.('[data-a="toggleplan"]')) { e.preventDefault(); act('toggleplan', e.target.dataset); }
 });
 
 document.addEventListener('input',e=>{
@@ -1639,7 +1659,7 @@ document.addEventListener('input',e=>{
       if(set) { const prop=f==='esw'?'w':f==='esr'?'r':f==='esrir'?'rir':'time'; set[prop]=t.value; }
     }
   }
-  save();
+  queueSave();
 });
 
 document.addEventListener('change',e=>{
@@ -1680,7 +1700,8 @@ setInterval(()=>{
   const c=$('#clock'); if(c) c.textContent=fmt(remaining());
 },250);
 
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden) { resumeAudio(); checkTimer(); drawTimer(); syncWakeLock(); if(db.active) save(); } });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) { if(savePending) save(); } else { resumeAudio(); checkTimer(); drawTimer(); syncWakeLock(); if(db.active) save(); } });
+window.addEventListener('pagehide',()=>{ if(savePending) save(); });
 window.addEventListener('pageshow',()=>{ checkTimer(); drawTimer(); });
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 render();
