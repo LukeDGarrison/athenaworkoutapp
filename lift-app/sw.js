@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'lift-v15';
+const CACHE = 'lift-v16';
 
 const FILES = [
   './',

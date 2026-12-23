@@ -502,7 +502,7 @@ try {
 } catch(e) { db=defaults(); }
 
 let view={t:'workouts'};
-const APP_VERSION = '1.15';
+const APP_VERSION = '1.16';
 let audio=null, dingPending=false;
 const lastSearch={};
 let openIds=new Set(), tmOpen=false, okOnce=false, curA=null, curD=null, toastT=null;
@@ -1240,7 +1240,9 @@ function drawTimer() {
 
 function startTimer(sec) {
   db.restSel=sec; db.timerEnd=Date.now()+sec*1000; save(); drawTimer();
+  unlockDingEl();
   resumeAudio(getAudio());
+  syncWakeLock();
 }
 
 function ding(t) {
@@ -1270,18 +1272,126 @@ function resumeAudio(ctx=audio) {
 
 function playDings() { const t=audio.currentTime+.02; for(let i=0;i<3;i++) ding(t+i*.16); }
 
+// ---- Timer sound via an <audio> element ----
+// iOS keeps letting an <audio> element play after it has been played once inside a tap,
+// even after the app was backgrounded. A Web Audio context does not get that treatment,
+// so the <audio> element is the primary sound and Web Audio is the fallback.
+let dingEl=null, dingUrl=null, silentUrl=null, dingUnlocked=false, dingBusy=false;
+
+function makeWav(seconds, sample) {
+  const rate=22050, n=Math.floor(rate*seconds);
+  const buf=new ArrayBuffer(44+n*2), v=new DataView(buf);
+  const w=(o,s)=>{ for(let i=0;i<s.length;i++) v.setUint8(o+i,s.charCodeAt(i)); };
+  w(0,'RIFF'); v.setUint32(4,36+n*2,true); w(8,'WAVE'); w(12,'fmt ');
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,rate,true); v.setUint32(28,rate*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+  w(36,'data'); v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++) v.setInt16(44+i*2,Math.max(-1,Math.min(1,sample(i/rate)))*32767,true);
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+}
+
+// Same triple ding as before: 1046.5 Hz plus a quiet octave, three hits 160 ms apart
+function dingSample(t) {
+  let s=0;
+  for(let k=0;k<3;k++) {
+    const lt=t-k*.16;
+    if(lt>=0 && lt<.3) {
+      const env=Math.min(1,lt/.005)*Math.exp(-Math.max(0,lt-.005)*28);
+      s+=env*(.4*Math.sin(2*Math.PI*1046.5*lt)+.09*Math.sin(2*Math.PI*2093*lt));
+    }
+  }
+  return s;
+}
+
+function getDingEl() {
+  if(!dingEl) {
+    try {
+      dingUrl=makeWav(.8,dingSample);
+      silentUrl=makeWav(.1,()=>0);
+      dingEl=new Audio(); dingEl.preload='auto'; dingEl.setAttribute('playsinline','');
+      dingEl.src=dingUrl;
+    } catch(e) { console.warn('Audio element unavailable',e); dingEl=null; }
+  }
+  return dingEl;
+}
+
+// Must run inside a tap. Plays a silent clip so the element is allowed to play later on its own.
+function unlockDingEl() {
+  if(dingUnlocked||dingBusy) return;
+  const el=getDingEl(); if(!el) return;
+  dingBusy=true;
+  const settle=ok=>{
+    dingBusy=false; if(ok) dingUnlocked=true;
+    try { el.pause(); el.src=dingUrl; el.load(); } catch(e) {}
+  };
+  try {
+    el.src=silentUrl;
+    const p=el.play();
+    if(p&&p.then) p.then(()=>settle(true),()=>settle(false)); else settle(true);
+  } catch(e) { settle(false); }
+}
+
+// Resolves true if the element actually started playing
+function playDingEl() {
+  const el=getDingEl(); if(!el||dingBusy) return Promise.resolve(false);
+  try {
+    el.currentTime=0;
+    const p=el.play();
+    if(!p||!p.then) return Promise.resolve(true);
+    return Promise.race([
+      p.then(()=>true,()=>{ dingUnlocked=false; return false; }),
+      new Promise(r=>setTimeout(()=>r(false),800))
+    ]).then(ok=>{ if(!ok) { try { el.pause(); } catch(e) {} } return ok; });
+  } catch(e) { dingUnlocked=false; return Promise.resolve(false); }
+}
+
 async function beep() {
   if(navigator.vibrate) navigator.vibrate([90,70,90,70,90]);
-  const ctx=getAudio(); if(!ctx) { toast('Timer sound unavailable.'); return; }
+  if(await playDingEl()) return;
+  // Fallback: Web Audio
+  const ctx=getAudio(); if(!ctx) { dingPending=true; toast('Tap anywhere to play the timer sound.'); return; }
   // resume() can hang on iOS until a tap, so stop waiting after 800 ms
   await Promise.race([ctx.state==='running'?null:ctx.resume().catch(()=>{}), new Promise(r=>setTimeout(r,800))]);
   if(ctx.state==='running') playDings();
   else { dingPending=true; toast('Tap anywhere to play the timer sound.'); }
 }
 
-for(const type of ['pointerdown','click']) document.addEventListener(type,()=>{
-  resumeAudio(getAudio()).then(()=>{ if(dingPending && audio?.state==='running') { dingPending=false; playDings(); } });
+// Any tap unlocks audio and plays a sound that was waiting
+for(const type of ['pointerdown','touchend','click']) document.addEventListener(type,()=>{
+  unlockDingEl();
+  resumeAudio(getAudio()).then(()=>{
+    if(!dingPending) return;
+    playDingEl().then(ok=>{
+      if(ok) { dingPending=false; return; }
+      if(audio?.state==='running') { dingPending=false; playDings(); }
+    });
+  });
 },true);
+
+// ---- Keep the screen on while a rest timer runs ----
+let wakeLock=null, wakeBusy=false, wakeRetryAt=0;
+async function syncWakeLock() {
+  const want=!!db.timerEnd && !document.hidden;
+  if(wakeBusy || want===!!wakeLock || !navigator.wakeLock) return;
+  if(want && Date.now()<wakeRetryAt) return;
+  wakeBusy=true;
+  try {
+    if(want) {
+      wakeLock=await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release',()=>{ wakeLock=null; });
+    } else {
+      await wakeLock.release(); wakeLock=null;
+    }
+  } catch(e) { wakeLock=null; wakeRetryAt=Date.now()+10000; }
+  wakeBusy=false;
+}
+
+// Called from the tick and when the app comes back to the foreground
+function checkTimer() {
+  if(!db.timerEnd || remaining()>0) return false;
+  db.timerEnd=null; save(); beep(); drawTimer();
+  return true;
+}
 
 async function exportData() {
   const data=JSON.stringify({...db,version:7},null,2);
@@ -1564,12 +1674,14 @@ document.addEventListener('submit',e=>{
 
 setInterval(()=>{
   const ee=$('#elapsed'); if(ee) ee.textContent=elapsed();
+  syncWakeLock();
   if(!db.timerEnd) return;
-  if(remaining()<=0) { db.timerEnd=null; save(); beep(); drawTimer(); return; }
+  if(checkTimer()) return;
   const c=$('#clock'); if(c) c.textContent=fmt(remaining());
 },250);
 
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden) { resumeAudio(); drawTimer(); if(db.active) save(); } });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) { resumeAudio(); checkTimer(); drawTimer(); syncWakeLock(); if(db.active) save(); } });
+window.addEventListener('pageshow',()=>{ checkTimer(); drawTimer(); });
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 render();
 </script>
